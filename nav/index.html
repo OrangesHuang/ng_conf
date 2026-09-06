@@ -22,19 +22,26 @@
       background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px;
+      padding: 32px 24px;
     }
-    .wrap { max-width: 1020px; width: 100%; }
+    .wrap { max-width: 1040px; width: 100%; margin: 0 auto; }
     .brand { text-align: center; margin-bottom: 36px; }
     .brand .emoji { font-size: 40px; }
     .brand h1 { font-size: 28px; font-weight: 700; margin-top: 8px; }
     .brand p { color: var(--muted); margin-top: 10px; font-size: 14px; }
+    .section { margin-bottom: 32px; }
+    .cat {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 600; color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .cat::before {
+      content: ""; width: 10px; height: 10px; border-radius: 3px;
+      background: var(--accent); display: inline-block; opacity: .8;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 20px;
     }
     .card {
@@ -77,16 +84,9 @@
     <div class="brand">
       <div class="emoji">🚀</div>
       <h1>应用导航</h1>
-      <p>点击卡片进入相应应用 · 来自部署中心实时数据</p>
+      <p>按分类查看应用 · 来自部署中心实时数据</p>
     </div>
-    <div class="grid" id="cards">
-      <a class="card" href="/ops/">
-        <div class="icon" style="background:rgba(239,68,68,.15);">🛠️</div>
-        <h2>部署中心</h2>
-        <p>应用部署与运维</p>
-        <div class="route">/ops/</div>
-      </a>
-    </div>
+    <div id="sections"></div>
     <div class="foot">47.93.237.127 · 内部应用导航</div>
   </div>
 
@@ -99,15 +99,18 @@
       "ifund":            { title: "iFund 公募基金筛选",   icon: "💼", color: "rgba(34,197,94,.15)",  sub: "公募基金筛选系统" },
       "red-chip":         { title: "红筹高股息因子分析",   icon: "💰", color: "rgba(251,191,36,.15)", sub: "A/H 高股息因子打分与赔率" }
     };
-    // 部署中心固定卡片(它本身不在 projects.json 里)
+    // 部署中心固定卡片(它本身不在 projects.json 里), 置于"管理"分组
     var PINNED = { name: "deploy-center", title: "部署中心", icon: "🛠️",
                    color: "rgba(239,68,68,.15)", sub: "应用部署与运维", web: "/ops/" };
-    // 接口不可用时的兜底列表
+    // 展示用三大类(按此顺序)
+    var CATEGORIES = ["金融", "经济", "实业"];
+    // 接口不可用时的兜底列表(含分类)
     var FALLBACK = [
-      { name: "cn-economy-flow", web: "/cn/" },
-      { name: "resonance",       web: "/resonance/" },
-      { name: "hezhou-charging", web: "/charging/" },
-      { name: "ifund",           web: "/ifund/" }
+      { name: "cn-economy-flow", web: "/cn/",         category: "经济" },
+      { name: "resonance",       web: "/resonance/",  category: "金融" },
+      { name: "hezhou-charging", web: "/charging/",   category: "实业" },
+      { name: "ifund",           web: "/ifund/",      category: "金融" },
+      { name: "red-chip",        web: "/red-chip/",   category: "金融" }
     ];
 
     function makeCard(item) {
@@ -132,11 +135,41 @@
       return el;
     }
 
+    function makeSection(title, items) {
+      var sec = document.createElement("div");
+      sec.className = "section";
+      var h = document.createElement("h3");
+      h.className = "cat";
+      h.textContent = title;
+      sec.appendChild(h);
+      var grid = document.createElement("div");
+      grid.className = "grid";
+      items.forEach(function (it) { grid.appendChild(makeCard(it)); });
+      sec.appendChild(grid);
+      return sec;
+    }
+
     function render(list) {
-      var grid = document.getElementById("cards");
-      grid.innerHTML = "";
-      grid.appendChild(makeCard(PINNED));
-      (list || []).forEach(function (it) { grid.appendChild(makeCard(it)); });
+      var root = document.getElementById("sections");
+      root.innerHTML = "";
+      // 1) 管理(部署中心固定)
+      root.appendChild(makeSection("管理", [PINNED]));
+      // 2) 按分类分组
+      var byCat = {};
+      list.forEach(function (it) {
+        var c = it.category || "其它";
+        (byCat[c] = byCat[c] || []).push(it);
+      });
+      CATEGORIES.forEach(function (cat) {
+        if (byCat[cat] && byCat[cat].length) {
+          root.appendChild(makeSection(cat, byCat[cat]));
+          delete byCat[cat];
+        }
+      });
+      // 3) 未归入三大类的应用
+      var rest = [];
+      Object.keys(byCat).forEach(function (k) { rest = rest.concat(byCat[k]); });
+      if (rest.length) root.appendChild(makeSection("其它", rest));
     }
 
     async function init() {

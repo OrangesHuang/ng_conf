@@ -9,7 +9,7 @@
 |---|---|---|
 | `nginx.conf` | `/etc/nginx/nginx.conf` | 主配置(事件/HTTP 基础,include conf.d) |
 | `default.conf` | `/etc/nginx/conf.d/default.conf` | 统一入口: 根路径为导航页, 各应用挂载到 `/cn/` `/resonance/` `/charging/` `/ifund/` `/ops/` |
-| `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(卡片式入口, 动态拉取 `/ops/api/apps`) |
+| `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(动态拉取 `/ops/api/apps`, 按分类分组展示) |
 
 ## 常规流程
 
@@ -51,10 +51,21 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | `/charging/api/` | 反代 `127.0.0.1:8090/api/` | Flask; SSE 需关 buffering |
 | `/ifund/` | 全量代理到 Flask 8011 | 后端托管 SPA+api+assets |
 | `/ops/` | 反代 `127.0.0.1:8010/` | 部署中心 |
-| `/ops/api/apps` | 反代 `127.0.0.1:8010/api/apps` | 部署中心公开接口; 供导航页动态渲染卡片(返回 projects.json 中带 `/` web 的应用摘要)|
+| `/ops/api/apps` | 反代 `127.0.0.1:8010/api/apps` | 部署中心公开接口; 供导航页动态渲染卡片(返回 projects.json 中带 `/` web 的应用摘要, 含分类)|
 | `/red-chip/` | 静态 `/var/www/apps/red-chip` | red-chip 高股息因子分析前端; SPA fallback; index.html no-cache |
 | `/red-chip/assets/` | 静态 + immutable | |
 | `/red-chip/api/` | 反代 `127.0.0.1:8092/api/` | FastAPI; 关 buffering, 读超时 3600s |
+
+## 应用分类(导航页按此分组)
+
+| 分类 | 应用 |
+|---|---|
+| 金融 | resonance(ETF 分析) · ifund(公募基金) · red-chip(高股息) |
+| 经济 | cn-economy-flow(中国经济资金流) |
+| 实业 | hezhou-charging(贺州充电桩) |
+| 管理(置顶) | deploy-center(部署中心) |
+
+> 分类字段 `category` 存于 deploy-center 的 `projects.json`, 由 `/ops/api/apps` 返回, 导航页据此分组。
 
 - 80 端口唯一入口; 后端服务(8001/8090/8002)均只监听 127.0.0.1
 - 带哈希的静态资源长缓存,index.html 强制 no-cache(部署即生效)
