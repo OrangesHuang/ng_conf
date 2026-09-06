@@ -77,33 +77,9 @@
     <div class="brand">
       <div class="emoji">🚀</div>
       <h1>应用导航</h1>
-      <p>点击卡片进入相应应用</p>
+      <p>点击卡片进入相应应用 · 来自部署中心实时数据</p>
     </div>
-    <div class="grid">
-      <a class="card" href="/cn/">
-        <div class="icon" style="background:rgba(56,189,248,.15);">📊</div>
-        <h2>中国经济资金流动全景</h2>
-        <p>宏观资金流向与数据可视化</p>
-        <div class="route">/cn/</div>
-      </a>
-      <a class="card" href="/resonance/">
-        <div class="icon" style="background:rgba(168,85,247,.15);">📈</div>
-        <h2>ETF 买卖分析</h2>
-        <p>Resonance · ETF 交易分析</p>
-        <div class="route">/resonance/</div>
-      </a>
-      <a class="card" href="/charging/">
-        <div class="icon" style="background:rgba(245,158,11,.15);">⚡</div>
-        <h2>贺州高速充电桩</h2>
-        <p>充电桩状态监控与管理</p>
-        <div class="route">/charging/</div>
-      </a>
-      <a class="card" href="/ifund/">
-        <div class="icon" style="background:rgba(34,197,94,.15);">💼</div>
-        <h2>iFund 公募基金筛选</h2>
-        <p>公募基金筛选系统</p>
-        <div class="route">/ifund/</div>
-      </a>
+    <div class="grid" id="cards">
       <a class="card" href="/ops/">
         <div class="icon" style="background:rgba(239,68,68,.15);">🛠️</div>
         <h2>部署中心</h2>
@@ -113,5 +89,67 @@
     </div>
     <div class="foot">47.93.237.127 · 内部应用导航</div>
   </div>
+
+  <script>
+    // 各应用的展示元数据(按 projects.json 的 name 匹配)
+    var META = {
+      "cn-economy-flow":  { title: "中国经济资金流动全景", icon: "📊", color: "rgba(56,189,248,.15)",  sub: "宏观资金流向与数据可视化" },
+      "resonance":        { title: "ETF 买卖分析",         icon: "📈", color: "rgba(168,85,247,.15)", sub: "Resonance · ETF 交易分析" },
+      "hezhou-charging":  { title: "贺州高速充电桩",       icon: "⚡", color: "rgba(245,158,11,.15)", sub: "充电桩状态监控与管理" },
+      "ifund":            { title: "iFund 公募基金筛选",   icon: "💼", color: "rgba(34,197,94,.15)",  sub: "公募基金筛选系统" }
+    };
+    // 部署中心固定卡片(它本身不在 projects.json 里)
+    var PINNED = { name: "deploy-center", title: "部署中心", icon: "🛠️",
+                   color: "rgba(239,68,68,.15)", sub: "应用部署与运维", web: "/ops/" };
+    // 接口不可用时的兜底列表
+    var FALLBACK = [
+      { name: "cn-economy-flow", web: "/cn/" },
+      { name: "resonance",       web: "/resonance/" },
+      { name: "hezhou-charging", web: "/charging/" },
+      { name: "ifund",           web: "/ifund/" }
+    ];
+
+    function makeCard(item) {
+      var m = META[item.name] || { title: item.name, icon: "🔗",
+                                   color: "rgba(148,163,184,.15)", sub: item.desc || "" };
+      var web = item.web && item.web.indexOf("/") === 0 ? item.web : "#";
+      var el = document.createElement("a");
+      el.className = "card";
+      el.href = web;
+      var ic = document.createElement("div");
+      ic.className = "icon";
+      ic.style.background = m.color;
+      ic.textContent = m.icon;
+      var h = document.createElement("h2");
+      h.textContent = m.title;
+      var p = document.createElement("p");
+      p.textContent = m.sub || item.desc || "";
+      var r = document.createElement("div");
+      r.className = "route";
+      r.textContent = web;
+      el.appendChild(ic); el.appendChild(h); el.appendChild(p); el.appendChild(r);
+      return el;
+    }
+
+    function render(list) {
+      var grid = document.getElementById("cards");
+      grid.innerHTML = "";
+      grid.appendChild(makeCard(PINNED));
+      (list || []).forEach(function (it) { grid.appendChild(makeCard(it)); });
+    }
+
+    async function init() {
+      var list = FALLBACK;
+      try {
+        var res = await fetch("/ops/api/apps", { headers: { "Accept": "application/json" } });
+        if (res.ok) {
+          var j = await res.json();
+          if (j && j.code === 0 && Array.isArray(j.data) && j.data.length) list = j.data;
+        }
+      } catch (e) { /* 接口不可用时使用兜底列表 */ }
+      render(list);
+    }
+    init();
+  </script>
 </body>
 </html>
