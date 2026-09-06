@@ -9,7 +9,7 @@
 |---|---|---|
 | `nginx.conf` | `/etc/nginx/nginx.conf` | 主配置(事件/HTTP 基础,include conf.d) |
 | `default.conf` | `/etc/nginx/conf.d/default.conf` | 统一入口: 根路径为导航页, 各应用挂载到 `/cn/` `/resonance/` `/charging/` `/ifund/` `/ops/` |
-| `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(卡片式入口) |
+| `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(卡片式入口, 动态拉取 `/ops/api/apps`) |
 
 ## 常规流程
 
@@ -51,6 +51,7 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | `/charging/api/` | 反代 `127.0.0.1:8090/api/` | Flask; SSE 需关 buffering |
 | `/ifund/` | 全量代理到 Flask 8011 | 后端托管 SPA+api+assets |
 | `/ops/` | 反代 `127.0.0.1:8010/` | 部署中心 |
+| `/ops/api/apps` | 反代 `127.0.0.1:8010/api/apps` | 部署中心公开接口; 供导航页动态渲染卡片(返回 projects.json 中带 `/` web 的应用摘要)|
 
 - 80 端口唯一入口; 后端服务(8001/8090/8002)均只监听 127.0.0.1
 - 带哈希的静态资源长缓存,index.html 强制 no-cache(部署即生效)
