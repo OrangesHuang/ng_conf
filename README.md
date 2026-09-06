@@ -52,6 +52,9 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | `/ifund/` | 全量代理到 Flask 8011 | 后端托管 SPA+api+assets |
 | `/ops/` | 反代 `127.0.0.1:8010/` | 部署中心 |
 | `/ops/api/apps` | 反代 `127.0.0.1:8010/api/apps` | 部署中心公开接口; 供导航页动态渲染卡片(返回 projects.json 中带 `/` web 的应用摘要)|
+| `/red-chip/` | 静态 `/var/www/apps/red-chip` | red-chip 高股息因子分析前端; SPA fallback; index.html no-cache |
+| `/red-chip/assets/` | 静态 + immutable | |
+| `/red-chip/api/` | 反代 `127.0.0.1:8092/api/` | FastAPI; 关 buffering, 读超时 3600s |
 
 - 80 端口唯一入口; 后端服务(8001/8090/8002)均只监听 127.0.0.1
 - 带哈希的静态资源长缓存,index.html 强制 no-cache(部署即生效)
