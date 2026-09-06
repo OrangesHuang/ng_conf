@@ -8,7 +8,8 @@
 | 文件 | 服务器路径 | 作用 |
 |---|---|---|
 | `nginx.conf` | `/etc/nginx/nginx.conf` | 主配置(事件/HTTP 基础,include conf.d) |
-| `default.conf` | `/etc/nginx/conf.d/default.conf` | 三个应用统一入口: cn 在 `/`, Resonance 在 `/resonance/`, 贺州充电桩在 `/charging/` |
+| `default.conf` | `/etc/nginx/conf.d/default.conf` | 统一入口: 根路径为导航页, 各应用挂载到 `/cn/` `/resonance/` `/charging/` `/ifund/` `/ops/` |
+| `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(卡片式入口) |
 
 ## 常规流程
 
@@ -29,20 +30,27 @@ scp default.conf root@47.93.237.127:/etc/nginx/conf.d/default.conf
 
 # 3. 服务器校验并生效
 ssh root@47.93.237.127 'nginx -t && systemctl reload nginx'
+
+# 上传导航页(仅当导航页有改动时)
+scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 ```
 
-## 当前路由一览(2026-09-05 快照)
+## 当前路由一览(2026-09-06 快照)
 
 | 路径 | 处理 | 说明 |
 |---|---|---|
-| `/` | 静态 `/var/www/apps/cn` | cn-economy-flow; SPA fallback; index.html no-cache |
-| `/assets/`(cn) | 静态 + 长缓存 immutable | 哈希文件名 |
+| `/` | 静态 `/var/www/apps/nav` | 导航页; 卡片式入口; index.html no-cache |
+| `/cn/` | 静态 `/var/www/apps/cn` | cn-economy-flow; SPA fallback; index.html no-cache |
+| `/assets/`(cn) | 静态 + 长缓存 immutable | 当前 cn 前端以绝对路径 `/assets/` 引用资源(兼容保留) |
+| `/cn/assets/`(cn) | 静态 + 长缓存 immutable | 若日后 cn 前端以 `/cn/assets/` 为基路径重建 |
 | `/resonance/` | 静态 `/var/www/apps/resonance` | Resonance 前端; expires -1(每次协商) |
 | `/resonance/assets/` | 静态 + immutable | |
 | `/resonance/api/` | 反代 `127.0.0.1:8001/api/` | FastAPI; 关 buffering, 读超时 3600s |
 | `/charging/` | 静态 `/var/www/apps/charging` | 充电桩前端; index.html no-cache |
 | `/charging/assets/` | 静态 + immutable | |
 | `/charging/api/` | 反代 `127.0.0.1:8090/api/` | Flask; SSE 需关 buffering |
+| `/ifund/` | 全量代理到 Flask 8011 | 后端托管 SPA+api+assets |
+| `/ops/` | 反代 `127.0.0.1:8010/` | 部署中心 |
 
 - 80 端口唯一入口; 后端服务(8001/8090/8002)均只监听 127.0.0.1
 - 带哈希的静态资源长缓存,index.html 强制 no-cache(部署即生效)
