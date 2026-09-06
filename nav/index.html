@@ -3,173 +3,372 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%2338bdf8'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
-  <title>应用导航 · 47.93.237.127</title>
+  <meta name="theme-color" content="#070b16" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367e8f9'/%3E%3Cstop offset='1' stop-color='%234f9cf9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%23090f1e'/%3E%3Crect x='18' y='18' width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50' y='69' font-size='52' text-anchor='middle' fill='%2307202e'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+  <title>应用中心 · 47.93.237.127</title>
   <style>
     :root {
-      --bg-1: #0f172a;
-      --bg-2: #1e3a5f;
-      --card: #1e293b;
-      --card-border: rgba(255,255,255,.08);
-      --accent: #38bdf8;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
+      --bg: #060a13;
+      --text: #eef2ff;
+      --muted: #8b97b0;
+      --line: rgba(255,255,255,.08);
+      --card: rgba(255,255,255,.045);
+      --card-hi: rgba(255,255,255,.075);
+      --accent: #67e8f9;
+      --radius: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      font-family: var(--font);
       color: var(--text);
       min-height: 100vh;
-      padding: 32px 24px;
+      padding: 40px clamp(16px, 5vw, 56px) 48px;
+      background:
+        radial-gradient(1100px 620px at 12% -8%, rgba(79,156,249,.16), transparent 60%),
+        radial-gradient(900px 560px at 95% 0%, rgba(103,232,249,.12), transparent 55%),
+        radial-gradient(1000px 700px at 50% 110%, rgba(167,139,250,.10), transparent 60%),
+        var(--bg);
+      position: relative;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1040px; width: 100%; margin: 0 auto; }
-    .brand { text-align: center; margin-bottom: 36px; }
-    .brand .emoji { font-size: 40px; }
-    .brand h1 { font-size: 28px; font-weight: 700; margin-top: 8px; }
-    .brand p { color: var(--muted); margin-top: 10px; font-size: 14px; }
-    .section { margin-bottom: 32px; }
-    .cat {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 16px; font-weight: 600; color: var(--muted);
-      margin-bottom: 16px;
+    /* 背景网格纹理 */
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
     }
-    .cat::before {
-      content: ""; width: 10px; height: 10px; border-radius: 3px;
-      background: var(--accent); display: inline-block; opacity: .8;
+
+    .wrap { max-width: 1120px; margin: 0 auto; position: relative; z-index: 1; }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; padding: 22px 0 42px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600; letter-spacing: .06em;
+      color: var(--accent);
+      background: rgba(103,232,249,.08);
+      border: 1px solid rgba(103,232,249,.22);
+      border-radius: 999px;
+      padding: 7px 15px;
+      backdrop-filter: blur(6px);
     }
+    .hero h1 {
+      margin-top: 20px;
+      font-size: clamp(34px, 6vw, 56px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fff 20%, #b9c4dd 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { margin-top: 14px; color: var(--muted); font-size: 15px; }
+    .hero-meta {
+      margin-top: 22px;
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; color: var(--muted);
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 999px; padding: 6px 13px;
+    }
+    .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+    .chip b { color: var(--text); font-weight: 600; }
+
+    /* ---------- Sections ---------- */
+    .section { margin-bottom: 40px; }
+    .s-head {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .s-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--cat, var(--accent));
+      background: color-mix(in srgb, var(--cat, var(--accent)) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--cat, var(--accent)) 28%, transparent);
+      flex: none;
+    }
+    .s-icon svg { width: 19px; height: 19px; }
+    .s-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .s-count {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .s-line { flex: 1; height: 1px; background: var(--line); }
+
+    /* ---------- Grid + Card ---------- */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 24px;
-      text-decoration: none;
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      --cat: var(--accent);
+      position: relative;
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: linear-gradient(165deg, var(--card-hi), rgba(255,255,255,.02) 45%);
+      border: 1px solid var(--line);
+      text-decoration: none; color: var(--text);
+      overflow: hidden;
+      transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .25s, background .25s;
+      animation: rise .55s cubic-bezier(.2,.7,.2,1) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
     }
+    .card::after {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(360px 120px at var(--mx, 50%) -20%, color-mix(in srgb, var(--cat) 22%, transparent), transparent 70%);
+      opacity: 0; transition: opacity .3s;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(0,0,0,.35);
-      border-color: var(--accent);
+      transform: translateY(-5px);
+      border-color: color-mix(in srgb, var(--cat) 45%, transparent);
+      box-shadow: 0 22px 50px -22px rgba(0,0,0,.75), 0 0 34px -12px color-mix(in srgb, var(--cat) 45%, transparent);
+      background: linear-gradient(165deg, rgba(255,255,255,.09), rgba(255,255,255,.03) 55%);
     }
-    .card .icon {
-      width: 46px; height: 46px;
-      border-radius: 12px;
+    .card:hover::after { opacity: 1; }
+
+    .c-head { display: flex; align-items: flex-start; justify-content: space-between; }
+    .c-icon {
+      width: 48px; height: 48px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 23px;
+      font-size: 24px;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--cat) 26%, transparent), rgba(255,255,255,.03) 80%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
     }
-    .card h2 { font-size: 18px; font-weight: 600; }
-    .card p { color: var(--muted); font-size: 13px; line-height: 1.6; }
-    .card .route {
-      margin-top: auto;
-      font-size: 12px;
-      color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      word-break: break-all;
+    .c-arrow {
+      color: var(--cat);
+      opacity: 0; transform: translate(-6px, 6px);
+      transition: opacity .25s, transform .25s;
     }
-    .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
+    .c-arrow svg { width: 20px; height: 20px; }
+    .card:hover .c-arrow { opacity: 1; transform: none; }
+
+    .c-body h2 { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+    .c-body p { margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+    .c-foot {
+      margin-top: auto; padding-top: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px dashed rgba(255,255,255,.08);
+    }
+    .c-route {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px; color: var(--muted);
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 8px; padding: 4px 8px;
+    }
+    .c-go { font-size: 12px; font-weight: 600; color: var(--cat); opacity: .85; }
+    .c-go svg { width: 14px; height: 14px; vertical-align: -2px; }
+
+    .foot {
+      margin-top: 28px; text-align: center; color: var(--muted);
+      font-size: 12.5px; letter-spacing: .02em;
+    }
+    .foot a { color: var(--accent); text-decoration: none; opacity: .8; }
+    .foot a:hover { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="brand">
-      <div class="emoji">🚀</div>
+  <main class="wrap">
+    <header class="hero">
+      <span class="hero-badge">⚡ 内部应用中心</span>
       <h1>应用导航</h1>
-      <p>按分类查看应用 · 来自部署中心实时数据</p>
-    </div>
+      <p class="hero-sub">一个入口，触达全部业务系统</p>
+      <div class="hero-meta">
+        <span class="chip"><span class="dot"></span><b id="appcount">—</b> 个应用</span>
+        <span class="chip">数据来自部署中心</span>
+      </div>
+    </header>
+
     <div id="sections"></div>
-    <div class="foot">47.93.237.127 · 内部应用导航</div>
-  </div>
+
+    <footer class="foot">47.93.237.127 · 内部应用导航 · 数据实时来自部署中心</footer>
+  </main>
 
   <script>
-    // 各应用的展示元数据(按 projects.json 的 name 匹配)
-    var META = {
-      "cn-economy-flow":  { title: "中国经济资金流动全景", icon: "📊", color: "rgba(56,189,248,.15)",  sub: "宏观资金流向与数据可视化" },
-      "resonance":        { title: "ETF 买卖分析",         icon: "📈", color: "rgba(168,85,247,.15)", sub: "Resonance · ETF 交易分析" },
-      "hezhou-charging":  { title: "贺州高速充电桩",       icon: "⚡", color: "rgba(245,158,11,.15)", sub: "充电桩状态监控与管理" },
-      "ifund":            { title: "iFund 公募基金筛选",   icon: "💼", color: "rgba(34,197,94,.15)",  sub: "公募基金筛选系统" },
-      "red-chip":         { title: "红筹高股息因子分析",   icon: "💰", color: "rgba(251,191,36,.15)", sub: "A/H 高股息因子打分与赔率" }
+    // ---------- 图标(SVG, 描边风格) ----------
+    var ICONS = {
+      trending: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>',
+      bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V8"/><path d="M17 20V12"/></svg>',
+      factory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l5 3V8l5 3V8l4 2v11"/><path d="M9 21v-4M15 21v-4"/></svg>',
+      sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/></svg>',
+      grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+      arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>',
+      open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'
     };
-    // 部署中心固定卡片(它本身不在 projects.json 里), 置于"管理"分组
-    var PINNED = { name: "deploy-center", title: "部署中心", icon: "🛠️",
-                   color: "rgba(239,68,68,.15)", sub: "应用部署与运维", web: "/ops/" };
-    // 展示用三大类(按此顺序)
+
+    // ---------- 分类展示元数据(主色 + 图标) ----------
+    var CAT_META = {
+      "金融": { accent: "#22d3ee", icon: "trending" },
+      "经济": { accent: "#34d399", icon: "bars" },
+      "实业": { accent: "#f59e0b", icon: "factory" },
+      "管理": { accent: "#a78bfa", icon: "sliders" },
+      "其它": { accent: "#94a3b8", icon: "grid" }
+    };
     var CATEGORIES = ["金融", "经济", "实业"];
-    // 接口不可用时的兜底列表(含分类)
+
+    // ---------- 应用展示元数据(按 projects.json 的 name 匹配) ----------
+    var META = {
+      "cn-economy-flow": { title: "中国经济资金流动全景", icon: "📊", sub: "宏观资金流向与数据可视化" },
+      "resonance":       { title: "ETF 买卖分析",         icon: "📈", sub: "Resonance · ETF 交易分析" },
+      "hezhou-charging": { title: "贺州高速充电桩",       icon: "⚡", sub: "充电桩状态监控与管理" },
+      "ifund":           { title: "iFund 公募基金筛选",   icon: "💼", sub: "公募基金筛选系统" },
+      "red-chip":        { title: "红筹高股息因子分析",   icon: "💰", sub: "A/H 高股息因子打分与赔率" }
+    };
+    var PINNED = { name: "deploy-center", title: "部署中心", icon: "🛠️", sub: "应用部署与运维", web: "/ops/", category: "管理" };
+
     var FALLBACK = [
-      { name: "cn-economy-flow", web: "/cn/",         category: "经济" },
-      { name: "resonance",       web: "/resonance/",  category: "金融" },
-      { name: "hezhou-charging", web: "/charging/",   category: "实业" },
-      { name: "ifund",           web: "/ifund/",      category: "金融" },
-      { name: "red-chip",        web: "/red-chip/",   category: "金融" }
+      { name: "cn-economy-flow", web: "/cn/",        category: "经济" },
+      { name: "resonance",       web: "/resonance/", category: "金融" },
+      { name: "hezhou-charging", web: "/charging/",  category: "实业" },
+      { name: "ifund",           web: "/ifund/",     category: "金融" },
+      { name: "red-chip",        web: "/red-chip/",  category: "金融" }
     ];
 
-    function makeCard(item) {
-      var m = META[item.name] || { title: item.name, icon: "🔗",
-                                   color: "rgba(148,163,184,.15)", sub: item.desc || "" };
+    // 根据 name 继承图标颜色(保持各应用个性) — 用一套和谐的色板
+    var TILE = {
+      "cn-economy-flow": "#38bdf8",
+      "resonance": "#a78bfa",
+      "hezhou-charging": "#f59e0b",
+      "ifund": "#34d399",
+      "red-chip": "#fbbf24",
+      "deploy-center": "#fb7185"
+    };
+
+    function svg(name, cls) {
+      var s = document.createElement("span");
+      if (cls) s.className = cls;
+      s.innerHTML = ICONS[name];
+      return s;
+    }
+
+    function makeCard(item, index) {
+      var m = META[item.name] || { title: item.name, icon: "🔗", sub: item.desc || "" };
+      var cat = item.category || "其它";
+      var cm = CAT_META[cat] || CAT_META["其它"];
       var web = item.web && item.web.indexOf("/") === 0 ? item.web : "#";
+      var tile = TILE[item.name] || cm.accent;
+
       var el = document.createElement("a");
       el.className = "card";
       el.href = web;
-      var ic = document.createElement("div");
-      ic.className = "icon";
-      ic.style.background = m.color;
-      ic.textContent = m.icon;
+      el.style.setProperty("--cat", cm.accent);
+      el.style.setProperty("--i", String(index || 0));
+
+      var head = document.createElement("div");
+      head.className = "c-head";
+      var icon = document.createElement("span");
+      icon.className = "c-icon";
+      icon.textContent = m.icon;
+      head.appendChild(icon);
+      var ar = document.createElement("span");
+      ar.className = "c-arrow";
+      ar.innerHTML = ICONS.arrow;
+      head.appendChild(ar);
+
+      var body = document.createElement("div");
+      body.className = "c-body";
       var h = document.createElement("h2");
       h.textContent = m.title;
       var p = document.createElement("p");
       p.textContent = m.sub || item.desc || "";
-      var r = document.createElement("div");
-      r.className = "route";
+      body.appendChild(h); body.appendChild(p);
+
+      var foot = document.createElement("div");
+      foot.className = "c-foot";
+      var r = document.createElement("span");
+      r.className = "c-route";
       r.textContent = web;
-      el.appendChild(ic); el.appendChild(h); el.appendChild(p); el.appendChild(r);
+      var go = document.createElement("span");
+      go.className = "c-go";
+      go.innerHTML = "打开" + ICONS.open;
+      foot.appendChild(r); foot.appendChild(go);
+
+      el.appendChild(head); el.appendChild(body); el.appendChild(foot);
       return el;
     }
 
-    function makeSection(title, items) {
-      var sec = document.createElement("div");
+    function makeSection(cat, items) {
+      var cm = CAT_META[cat] || CAT_META["其它"];
+      var sec = document.createElement("section");
       sec.className = "section";
-      var h = document.createElement("h3");
-      h.className = "cat";
-      h.textContent = title;
-      sec.appendChild(h);
+      sec.style.setProperty("--cat", cm.accent);
+
+      var head = document.createElement("header");
+      head.className = "s-head";
+      head.appendChild(svg(cm.icon, "s-icon"));
+      var t = document.createElement("h2");
+      t.className = "s-title";
+      t.textContent = cat;
+      head.appendChild(t);
+      var cnt = document.createElement("span");
+      cnt.className = "s-count";
+      cnt.textContent = items.length;
+      head.appendChild(cnt);
+      var line = document.createElement("span");
+      line.className = "s-line";
+      head.appendChild(line);
+
       var grid = document.createElement("div");
       grid.className = "grid";
-      items.forEach(function (it) { grid.appendChild(makeCard(it)); });
-      sec.appendChild(grid);
+      items.forEach(function (it, i) { grid.appendChild(makeCard(it, i)); });
+
+      sec.appendChild(head); sec.appendChild(grid);
       return sec;
     }
 
     function render(list) {
       var root = document.getElementById("sections");
       root.innerHTML = "";
-      // 1) 管理(部署中心固定)
+
+      // 部署中心固定置顶(管理)
       root.appendChild(makeSection("管理", [PINNED]));
-      // 2) 按分类分组
+
       var byCat = {};
       list.forEach(function (it) {
         var c = it.category || "其它";
         (byCat[c] = byCat[c] || []).push(it);
       });
+      var used = [];
       CATEGORIES.forEach(function (cat) {
-        if (byCat[cat] && byCat[cat].length) {
-          root.appendChild(makeSection(cat, byCat[cat]));
-          delete byCat[cat];
+        var items = (byCat[cat] || []).sort(function (a, b) {
+          return (META[a.name] ? 0 : 1) - (META[b.name] ? 0 : 1); // 已知应用排前
+        });
+        if (items.length) {
+          root.appendChild(makeSection(cat, items));
+          used.push(cat);
         }
       });
-      // 3) 未归入三大类的应用
-      var rest = [];
-      Object.keys(byCat).forEach(function (k) { rest = rest.concat(byCat[k]); });
-      if (rest.length) root.appendChild(makeSection("其它", rest));
+      Object.keys(byCat).forEach(function (c) { if (used.indexOf(c) < 0 && byCat[c].length) { root.appendChild(makeSection(c, byCat[c])); } });
+
+      // 统计实际渲染出的卡片数(含部署中心)
+      var el = document.getElementById("appcount");
+      if (el) el.textContent = root.querySelectorAll(".card").length;
     }
 
     async function init() {
@@ -180,7 +379,7 @@
           var j = await res.json();
           if (j && j.code === 0 && Array.isArray(j.data) && j.data.length) list = j.data;
         }
-      } catch (e) { /* 接口不可用时使用兜底列表 */ }
+      } catch (e) { /* 接口不可用时回退静态列表 */ }
       render(list);
     }
     init();
