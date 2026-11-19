@@ -55,12 +55,15 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | `/red-chip/` | 静态 `/var/www/apps/red-chip` | red-chip 高股息因子分析前端; SPA fallback; index.html no-cache |
 | `/red-chip/assets/` | 静态 + immutable | |
 | `/red-chip/api/` | 反代 `127.0.0.1:8092/api/` | FastAPI; 关 buffering, 读超时 3600s |
+| `/pentad/` | 静态 `/var/www/apps/pentad` | Pentad ETF 日度复盘前端; SPA fallback; index.html no-cache |
+| `/pentad/assets/` | 静态 + immutable | |
+| `/pentad/api/` | 反代 `127.0.0.1:8013/api/` | FastAPI; 关 buffering, 读超时 3600s |
 
 ## 应用分类(导航页按此分组)
 
 | 分类 | 应用 |
 |---|---|
-| 金融 | resonance(ETF 分析) · ifund(公募基金) · red-chip(高股息) |
+| 金融 | resonance(ETF 分析) · ifund(公募基金) · red-chip(高股息) · pentad(ETF 日度复盘) |
 | 经济 | cn-economy-flow(中国经济资金流) |
 | 实业 | hezhou-charging(贺州充电桩) |
 | 管理(置顶) | deploy-center(部署中心) |
