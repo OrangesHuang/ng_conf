@@ -227,10 +227,11 @@
       "金融": { accent: "#22d3ee", icon: "trending" },
       "经济": { accent: "#34d399", icon: "bars" },
       "实业": { accent: "#f59e0b", icon: "factory" },
+      "生活": { accent: "#f472b6", icon: "grid" },
       "管理": { accent: "#a78bfa", icon: "sliders" },
       "其它": { accent: "#94a3b8", icon: "grid" }
     };
-    var CATEGORIES = ["金融", "经济", "实业"];
+    var CATEGORIES = ["金融", "经济", "实业", "生活"];
 
     // ---------- 应用展示元数据(按 projects.json 的 name 匹配) ----------
     var META = {
@@ -238,7 +239,8 @@
       "resonance":       { title: "ETF 买卖分析",         icon: "📈", sub: "Resonance · ETF 交易分析" },
       "hezhou-charging": { title: "贺州高速充电桩",       icon: "⚡", sub: "充电桩状态监控与管理" },
       "ifund":           { title: "iFund 公募基金筛选",   icon: "💼", sub: "公募基金筛选系统" },
-      "red-chip":        { title: "红筹高股息因子分析",   icon: "💰", sub: "A/H 高股息因子打分与赔率" }
+      "red-chip":        { title: "红筹高股息因子分析",   icon: "💰", sub: "A/H 高股息因子打分与赔率" },
+      "housework":       { title: "她的时间账本",         icon: "🏠", sub: "家务、照护与她的工作量周报" }
     };
     var PINNED = { name: "deploy-center", title: "部署中心", icon: "🛠️", sub: "应用部署与运维", web: "/ops/", category: "管理" };
 
@@ -247,7 +249,8 @@
       { name: "resonance",       web: "/resonance/", category: "金融" },
       { name: "hezhou-charging", web: "/charging/",  category: "实业" },
       { name: "ifund",           web: "/ifund/",     category: "金融" },
-      { name: "red-chip",        web: "/red-chip/",  category: "金融" }
+      { name: "red-chip",        web: "/red-chip/",  category: "金融" },
+      { name: "housework",       web: "/housework/", category: "生活" }
     ];
 
     // 根据 name 继承图标颜色(保持各应用个性) — 用一套和谐的色板
@@ -257,6 +260,7 @@
       "hezhou-charging": "#f59e0b",
       "ifund": "#34d399",
       "red-chip": "#fbbf24",
+      "housework": "#f472b6",
       "deploy-center": "#fb7185"
     };
 

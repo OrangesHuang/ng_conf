@@ -8,7 +8,7 @@
 | 文件 | 服务器路径 | 作用 |
 |---|---|---|
 | `nginx.conf` | `/etc/nginx/nginx.conf` | 主配置(事件/HTTP 基础,include conf.d) |
-| `default.conf` | `/etc/nginx/conf.d/default.conf` | 统一入口: 根路径为导航页, 各应用挂载到 `/cn/` `/resonance/` `/charging/` `/ifund/` `/ops/` |
+| `default.conf` | `/etc/nginx/conf.d/default.conf` | 统一入口: 根路径为导航页, 各应用挂载到 `/cn/` `/resonance/` `/charging/` `/ifund/` `/ops/` `/housework/` 等子路径 |
 | `nav/index.html` | `/var/www/apps/nav/index.html` | 根路径导航页(动态拉取 `/ops/api/apps`, 按分类分组展示) |
 
 ## 常规流程
@@ -58,6 +58,9 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | `/pentad/` | 静态 `/var/www/apps/pentad` | Pentad ETF 日度复盘前端; SPA fallback; index.html no-cache |
 | `/pentad/assets/` | 静态 + immutable | |
 | `/pentad/api/` | 反代 `127.0.0.1:8013/api/` | FastAPI; 关 buffering, 读超时 3600s |
+| `/housework/` | 静态 `/var/www/apps/housework` | 她的时间账本(家务与工作量周报); SPA fallback; index.html no-cache |
+| `/housework/assets/` | 静态 + immutable | 构建时 `VITE_APP_BASE=/housework/` |
+| `/housework/api/` | 反代 `127.0.0.1:8014/api/` | Flask + gunicorn(systemd `housework.service`); 读超时 120s |
 
 ## 应用分类(导航页按此分组)
 
@@ -66,10 +69,11 @@ scp nav/index.html root@47.93.237.127:/var/www/apps/nav/index.html
 | 金融 | resonance(ETF 分析) · ifund(公募基金) · red-chip(高股息) · pentad(ETF 日度复盘) |
 | 经济 | cn-economy-flow(中国经济资金流) |
 | 实业 | hezhou-charging(贺州充电桩) |
+| 生活 | housework(她的时间账本 · 家务与工作量周报) |
 | 管理(置顶) | deploy-center(部署中心) |
 
 > 分类字段 `category` 存于 deploy-center 的 `projects.json`, 由 `/ops/api/apps` 返回, 导航页据此分组。
 
-- 80 端口唯一入口; 后端服务(8001/8090/8002)均只监听 127.0.0.1
+- 80 端口唯一入口; 后端服务(8001/8010/8011/8013/8014/8090/8092)均只监听 127.0.0.1
 - 带哈希的静态资源长缓存,index.html 强制 no-cache(部署即生效)
 - gzip 已开启(html/css/js/json/svg)
